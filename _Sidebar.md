@@ -1,2 +1,2 @@
-[English](Home)
-[简体中文](Home_zh)
+- [English](Home)
+- [简体中文](Home_zh)
