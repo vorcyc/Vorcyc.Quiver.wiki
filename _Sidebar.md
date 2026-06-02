@@ -1,4 +1,4 @@
-- [English](Home)
+## [English](Home)
 | # | Chapter |
 |---|---|
 | 01 | [Release Notes](https://github.com/vorcyc/Vorcyc.Quiver/wiki/01-Release-Notes.md) |
@@ -23,4 +23,4 @@
 | 19 | [Usage Recommendations](https://github.com/vorcyc/Vorcyc.Quiver/wiki/19-Usage-Recommendations.md) |
 
 ---
-- [简体中文](Home_zh)
+## [简体中文](Home_zh)
