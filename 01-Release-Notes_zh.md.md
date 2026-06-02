@@ -1,6 +1,6 @@
 # 发行说明（Release Notes）— Vorcyc Quiver 4.0.1
 
-![Vorcyc Quiver 4.0.1](logo.jpg "Vorcyc Quiver 4.0.1")
+![Vorcyc Quiver 4.0.1](https://github.com/user-attachments/assets/371eb8c1-37e0-4204-be73-37965334a45e "Vorcyc Quiver 4.0.1")
 
 > **产品定位**：纯 .NET 实现的嵌入式向量数据库 —— 零原生依赖，进程内运行，无需独立部署数据库服务器  
 > **框架版本**：.NET 10  
