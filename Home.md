@@ -1,6 +1,6 @@
 # Vorcyc Quiver 4.0.1 — English Wiki
 
-![Vorcyc Quiver 4.0.1](logo.jpg "Vorcyc Quiver 4.0.1")
+![Vorcyc Quiver 4.0.1](https://github.com/user-attachments/assets/371eb8c1-37e0-4204-be73-37965334a45e "Vorcyc Quiver 4.0.1")
 
 > **Product Positioning**: A pure .NET embedded vector database — zero native dependencies, runs in-process, no standalone database server deployment required.
 > **Framework Version**: .NET 10
@@ -10,8 +10,6 @@
 ---
 
 ## Table of Contents
-<img width="744" height="690" alt="logo" src="https://github.com/user-attachments/assets/371eb8c1-37e0-4204-be73-37965334a45e" />
-
 
 ### Release & Overview
 
