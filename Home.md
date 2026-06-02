@@ -41,13 +41,13 @@
 - [13. Thread Safety and Concurrency](13-Thread-Safety.md)
 - [14. Lifecycle Management](14-Lifecycle.md)
 - [15. Configuration Options](15-Configuration.md)
-- [19. Usage Recommendations (lazy loading / mmap / Blob / HNSW Snapshot)](19-Usage-Recommendations.md)
 
 ### Deep Dive
 
 - [16. Internal Implementation Details](16-Internal-Implementation.md)
 - [17. Complete Examples](17-Examples.md)
 - [18. API Reference Cheat Sheet](18-API-Reference.md)
+- [19. Usage Recommendations (lazy loading / mmap / Blob / HNSW Snapshot)](19-Usage-Recommendations.md)
 
 ---
 
