@@ -7,8 +7,6 @@
 > **命名空间**：`Vorcyc.Quiver`  
 > **设计理念**：类似 EF Core 的 `DbContext` 模式，通过声明式属性标记实现面向向量数据库的自动发现、索引构建和持久化
 
-本 Wiki 由 [`README_zh_cn.md`](../README_zh_cn.md) 按章节拆分而成，便于按主题快速查阅。
-
 ---
 
 ## 目录
