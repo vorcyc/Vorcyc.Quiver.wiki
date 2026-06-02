@@ -7,8 +7,6 @@
 > **Namespace**: `Vorcyc.Quiver`
 > **Design Philosophy**: Similar to EF Core's `DbContext` pattern — automatic discovery, index construction, and persistence via declarative attribute annotations.
 
-This wiki is a chapter-by-chapter split of [`README.md`](../README.md), intended for easier topic-oriented navigation.
-
 ---
 
 ## Table of Contents
