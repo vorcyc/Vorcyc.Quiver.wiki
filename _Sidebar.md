@@ -1,3 +1,3 @@
 ## 主页
 - [English](Home)
-- [简体中文](Home-zh.md)
+- [简体中文](wiki/Home-zh)
