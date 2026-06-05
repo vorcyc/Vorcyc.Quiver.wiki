@@ -1,6 +1,6 @@
 # Release Notes — Vorcyc Quiver 4.0.1
 
-![Vorcyc Quiver 4.0.1](https://github.com/user-attachments/assets/371eb8c1-37e0-4204-be73-37965334a45e "Vorcyc Quiver 4.0.1")
+![Vorcyc Quiver 4.0.1](../logo.jpg "Vorcyc Quiver 4.0.1")
 
 > **Product Positioning**: A pure .NET embedded vector database — zero native dependencies, runs in-process, no standalone database server deployment required  
 > **Framework Version**: .NET 10  
@@ -132,23 +132,6 @@ Console.WriteLine($"v{info.FormatVersion}, {info.Segments.Count} segments, crcVa
 ```
 
 > **Note**: All sections below describing WAL, `SaveChangesAsync`, `EnableWal`, `WriteAheadLog`, `WalEntry`, or `.wal` sidecar files refer to the pre-4.0 architecture and are kept only for historical reference. They no longer reflect runtime behavior.
-
----
-
-### Project Background
-
-#### Creation Overview
-
-The inspiration for creating Quiver can be traced back to my development of the `Vorcyc.AwesomeAI.Ash` class, which provided simple vector storage and retrieval functionality to meet some lightweight semantic search needs. Although Ash pursued minimalism and ease of use in its design, as application scenarios evolved, its design bottlenecks became increasingly apparent:
-
-- **Non-customizable table structure** — `Ash`'s storage architecture was internally fixed by the framework. Users could only access data according to a preset field layout and could not freely define entity properties and structures based on business requirements. This limitation was particularly prominent when designing differentiated data models for different scenarios (such as face recognition, document retrieval, multimodal search).
-- **Only brute-force search supported** — `Ash`'s retrieval method was brute-force search, traversing each record and computing similarity one by one, with time complexity O(n*d). While acceptable for small data volumes, search latency increased dramatically when vector scale grew to tens or even hundreds of thousands. The lack of Approximate Nearest Neighbor (ANN) index support made it unsuitable for production scenarios requiring fast response times.
-- **No concurrent operations supported** — `Ash`'s internal data structures had no thread synchronization protection. Performing read and write operations simultaneously in a multi-threaded environment would cause data races and unpredictable exceptions. For server-side scenarios requiring concurrent queries (such as ASP.NET Web API handling multiple search requests simultaneously), users had to add their own external locks, which increased usage complexity and easily led to performance bottlenecks or deadlock risks due to improper lock granularity.
-
-While reflecting on these pain points, EF Core's design philosophy provided key inspiration — especially its "Code-First" concept: developers simply annotate entity class properties with attributes, and the framework automatically completes model discovery, relationship mapping, and data persistence, all in a declarative and non-intrusive manner.
-Meanwhile, the Python library Annoy (Approximate Nearest Neighbors Oh Yeah) also provided inspiration, but its .NET wrapper HNSWSharp did not support a structured database-like design and only offered a single HNSW index type, lacking flexibility and diversity.
-
-Therefore, I decided to design a brand-new vector database framework that would maintain EF Core-style ease of use and declarative modeling, support multiple ANN index algorithms to accommodate scenarios with different scales and performance requirements, and also include built-in concurrency safety mechanisms and efficient persistence solutions.
 
 ---
 
