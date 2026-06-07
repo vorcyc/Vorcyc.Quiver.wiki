@@ -119,6 +119,30 @@ public float[] LowDimFeature { get; set; } = [];
 | `NumClusters` | IVF | 0 (auto sqrt(n)) | K-Means cluster count |
 | `NumProbes` | IVF | 10 | Number of clusters to probe during search |
 
+#### `[QuiverEntity(name)]` — Persistent Stable Name (Optional)
+
+`[QuiverEntity]` declares a persistent stable name for an entity type. This name is used when writing v4 file segment headers and footers, replacing the default `Type.FullName`.
+
+**Use case**: when you want to refactor the namespace or class name of an entity over time without invalidating existing files due to a TypeName mismatch. Once applied, the on-disk identifier is decoupled from the CLR namespace.
+
+```csharp
+[QuiverEntity("audio_media")]
+public class AudioMediaEntity
+{
+    [QuiverKey] public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    [QuiverVector(768, DistanceMetric.Cosine, Nullable = true)]
+    public partial float[]? Embedding { get; set; }
+}
+```
+
+**Backward compatibility**:
+- Types without this attribute continue to use `Type.FullName`; existing files are unaffected
+- `QuiverDbContext` registers both the stable name and `FullName` at load time, so the first time this attribute is added to an existing type, old files (written with FullName) can still be read; the next `SaveAsync` writes back with the new name, completing the migration
+- `QuiverMigrator.MigrateAsync` also re-keys using the resolved stable name when upgrading v1/v2/v3 files, so old files are directly readable by new code
+
+**Constraints**: `name` must be non-empty and globally unique within a `QuiverDbContext`. Recommended values are the class name or a namespace-agnostic prefixed string such as `"audio_media"` or `"app:AudioMedia"`.
+
 ### 3.2 Database Context QuiverDbContext
 
 `QuiverDbContext` is the core entry point for the vector database, designed to mimic EF Core's `DbContext`.
