@@ -1,6 +1,6 @@
-# Release Notes — Vorcyc Quiver 4.0.2
+# Release Notes — Vorcyc Quiver 4.0.3
 
-![Vorcyc Quiver 4.0.2](../logo.jpg "Vorcyc Quiver 4.0.2")
+![Vorcyc Quiver 4.0.3](../logo.jpg "Vorcyc Quiver 4.0.3")
 
 > **Product Positioning**: A pure .NET embedded vector database — zero native dependencies, runs in-process, no standalone database server deployment required  
 > **Framework Version**: .NET 10  
@@ -12,14 +12,20 @@
 
 ---
 
-### What's New in 4.0.2
+### What's New in 4.0.3
 
-#### Bug Fixes
+#### Breaking Changes
 
-| Fix | Description |
-|-----|-------------|
-| **`GlobalVectorMemoryMode.LazyLoad` had no effect** | `LazyLoad` was silently identical to `InMemory`: the vector was materialized into the entity's backing field during deserialization, so the `partial` property getter always found a non-null value and never called `LazyVectorAccessor.Materialize`. Fix: after `BuildBulk` completes in `LoadEntities`, each LazyLoad field's backing field is cleared to `null` and `LazyVectorAccessor.Bind` is called, so the getter correctly defers to the store on first access. |
-| **Lazy property getter re-allocated on every access** | The source-generator-emitted getter used `??` instead of `??=`: `__backing ?? Materialize(this, fieldName)`. This meant the materialized `float[]` (or `byte[]` for large fields) was never written back to the backing field, causing a new allocation on every property read in lazy mode. Fix: the generator now emits `??=`, caching the result in the backing field after the first materialization. |
+| Change | Description |
+|--------|-------------|
+| **Removed vector `LazyLoad` mode** | `VectorMemoryMode.LazyLoad` and `GlobalVectorMemoryMode.LazyLoad` have been removed. For heap-backed stores, lazy vector loading could never reduce process memory because the vector store must retain every vector for index traversal and similarity search, making `LazyLoad` behaviorally identical to `InMemory`. Use `InMemory` for lowest latency or `MemoryMapped` (the genuine low-heap path) for large datasets. Large-field `LazyLoad` / `PagedCache` are unaffected — large fields are not needed for search and remain truly lazy. |
+
+#### Improvements
+
+| Improvement | Description |
+|-------------|-------------|
+| **`Half[]` vectors support `MemoryMapped`** | fp16 (`Half[]`) vector fields can now be declared with `VectorMemoryMode.MemoryMapped` (and the global modes that resolve to it). Declare the property as `public partial Half[]? Name { get; set; }` in a `partial` type; the source generator emits a lazy accessor backed by `LazyVectorAccessor.MaterializeHalf`, and persisted vectors are encoded as `Float16`. |
+| **Lazy property getter re-allocated on every access** | The source-generator-emitted getter used `??` instead of `??=`: `__backing ?? Materialize(this, fieldName)`. This meant the materialized `byte[]` for large fields was never written back to the backing field, causing a new allocation on every property read in lazy mode. Fix: the generator now emits `??=`, caching the result in the backing field after the first materialization. |
 
 ---
 
