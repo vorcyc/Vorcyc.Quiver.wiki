@@ -1,6 +1,6 @@
-# 发行说明（Release Notes）— Vorcyc Quiver 4.0.2
+# 发行说明（Release Notes）— Vorcyc Quiver 4.0.3
 
-![Vorcyc Quiver 4.0.2](logo.jpg "Vorcyc Quiver 4.0.2")
+![Vorcyc Quiver 4.0.3](logo.jpg "Vorcyc Quiver 4.0.3")
 
 > **产品定位**：纯 .NET 实现的嵌入式向量数据库 —— 零原生依赖，进程内运行，无需独立部署数据库服务器  
 > **框架版本**：.NET 10  
@@ -12,12 +12,20 @@
 
 ---
 
-### 4.0.2 Bug 修复
+### 4.0.3 变更
 
-| 修复项 | 说明 |
+#### 破坏性变更
+
+| 变更项 | 说明 |
 |---|---|
-| **`GlobalVectorMemoryMode.LazyLoad` 实际无效** | `LazyLoad` 与 `InMemory` 行为完全一致：反序列化时向量已通过 `prop.SetValue` 写入实体属性的 backing field，`partial` 属性 getter 读到非 null 值后直接返回，从不调用 `LazyVectorAccessor.Materialize`。修复：在 `LoadEntities` 的 `BuildBulk` 完成后，对所有 LazyLoad 字段逐实体清空 backing field 并调用 `LazyVectorAccessor.Bind`，使 getter 在首次访问时正确走 Materialize 路径。 |
-| **懒加载属性 getter 每次访问都重新分配** | 源码生成器生成的 getter 使用 `??` 而非 `??=`：`__backing ?? Materialize(this, fieldName)`，导致物化结果不会写回 backing field，每次读取都分配新的 `float[]`（或大字段的 `byte[]`）。修复：生成器改为 `??=`，首次物化后缓存到 backing field，后续直接返回。 |
+| **移除向量 `LazyLoad` 模式** | 已删除 `VectorMemoryMode.LazyLoad` 与 `GlobalVectorMemoryMode.LazyLoad`。对堆存储而言，向量懒加载无法降低进程内存——向量 store 必须保留全部向量以供索引遍历与相似度搜索，因此 `LazyLoad` 行为与 `InMemory` 完全一致。请使用 `InMemory`（最低延迟）或 `MemoryMapped`（真正的低堆内存路径）。大字段的 `LazyLoad` / `PagedCache` 不受影响——大字段不参与搜索，仍是真正的懒加载。 |
+
+#### 改进
+
+| 改进项 | 说明 |
+|---|---|
+| **`Half[]` 向量支持 `MemoryMapped`** | fp16（`Half[]`）向量字段现在可声明为 `VectorMemoryMode.MemoryMapped`（以及解析到该模式的全局模式）。在 `partial` 类型中将属性声明为 `public partial Half[]? Name { get; set; }`，源生成器会生成由 `LazyVectorAccessor.MaterializeHalf` 支撑的懒加载访问器，落盘时以 `Float16` 编码。 |
+| **懒加载属性 getter 每次访问都重新分配** | 源码生成器生成的 getter 使用 `??` 而非 `??=`：`__backing ?? Materialize(this, fieldName)`，导致物化结果不会写回 backing field，每次读取都分配新的大字段 `byte[]`。修复：生成器改为 `??=`，首次物化后缓存到 backing field，后续直接返回。 |
 
 ---
 
