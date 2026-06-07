@@ -120,6 +120,30 @@ public float[] LowDimFeature { get; set; } = [];
 | `NumClusters` | IVF | 0 (自动 √n) | K-Means 聚类数量 |
 | `NumProbes` | IVF | 10 | 搜索时探测的聚类数 |
 
+#### `[QuiverEntity(name)]` — 实体稳定名声明（可选）
+
+`[QuiverEntity]` 为实体类型声明一个持久化稳定名，写入 v4 文件段头时以该名为准，而非默认的 `Type.FullName`。
+
+**使用场景**：希望重构实体的命名空间或类名，又不希望旧文件因 TypeName 不匹配而失效。一旦贴上该特性，文件里的标识就与 CLR 命名空间解耦。
+
+```csharp
+[QuiverEntity("audio_media")]
+public class AudioMediaEntity
+{
+    [QuiverKey] public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    [QuiverVector(768, DistanceMetric.Cosine, Nullable = true)]
+    public partial float[]? Embedding { get; set; }
+}
+```
+
+**向后兼容**：
+- 未贴此特性的类型继续使用 `Type.FullName`，原有文件零变化
+- `QuiverDbContext` 在加载时同时登记稳定名和 `FullName`，所以第一次给旧类型加上特性时，旧文件（按 FullName 写入）仍能读出；下一次 `SaveAsync` 会以新名写回，完成迁移
+- `QuiverMigrator.MigrateAsync` 升级 v1/v2/v3 时也会按解析后的稳定名重键，使旧文件直接可被新代码读取
+
+**约束**：`name` 必须非空且在同一 `QuiverDbContext` 内全局唯一。推荐使用类名或带前缀的命名空间无关字符串，例如 `"audio_media"` 或 `"app:AudioMedia"`。
+
 ### 3.2 数据库上下文 QuiverDbContext
 
 `QuiverDbContext` 是向量数据库的核心入口，设计上模仿 EF Core 的 `DbContext`。
