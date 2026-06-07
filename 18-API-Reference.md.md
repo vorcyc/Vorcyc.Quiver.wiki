@@ -85,11 +85,35 @@ All synchronous search methods have corresponding `Async` suffix versions with a
 | Attribute | Target | Required | Description |
 |-----------|--------|----------|-------------|
 | `[QuiverKey]` | Property | ✅ | Marks primary key (exactly one required) |
-| `[QuiverVector(dim, metric)]` | Property | ✅ | Marks vector field (at least one, type must be `float[]`). `Nullable = true` allows `null`; `MemoryMode` can select per-field payload memory behavior |
-| `[QuiverLargeField]` | Property | ❌ | Marks large `byte[]` payload fields stored in `Blob` segments; supports `InMemory`, `LazyLoad`, and `PagedCache` behavior |
-| `[QuiverIndex(type, ...)]` | Property | ❌ | Configures index type and parameters (defaults to Flat) |
+| `[QuiverVector(dim, metric)]` | Property | ✅ | Marks vector field (at least one; type must be `float[]` or `Half[]`). Named parameters listed below |
+| `[QuiverLargeField]` | Property | ❌ | Marks large `byte[]` payload field stored in a dedicated `Blob` segment. Named parameters listed below |
+| `[QuiverIndex(type, ...)]` | Property | ❌ | Configures index type and parameters (defaults to `Flat`) |
+| `[QuiverEntity(name)]` | Class / Struct | ❌ | Declares a persistent stable name for the entity type, decoupling the on-disk identifier from the CLR namespace |
 
-For non-InMemory vector or large-field payload properties, the property and every containing type in its nesting chain must be `partial`, and the property type must be `float[]` / `float[]?` or `byte[]` / `byte[]?` respectively. The source generator reports diagnostics for invalid declarations.
+#### `[QuiverVector]` Named Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `Nullable` | `bool` | `false` | When `true`, allows `null` vectors; entities with `null` are stored but excluded from this field's index |
+| `MemoryMode` | `VectorMemoryMode` | `InMemory` | Per-field vector memory strategy; only honored when the global mode is `PerField` |
+| `Quantization` | `VectorQuantization` | `None` | On-disk quantization mode; `Sq8` reduces disk and mmap footprint to ~25% of float32 with typically < 1% recall loss |
+| `EffectiveDimensions` | `int` | `0` (disabled) | Matryoshka truncation; when set to a positive value less than `Dimensions`, only the first N components are persisted and indexed |
+| `CustomSimilarity` | `Type?` | `null` | Custom similarity type (must be a `struct` implementing `ISimilarity<float>`); when set, `Metric` is ignored |
+
+#### `[QuiverLargeField]` Named Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `Nullable` | `bool` | `true` | When `false`, writing a `null` payload throws an exception |
+| `MemoryMode` | `LargeFieldMemoryMode` | `InMemory` | Per-field large-field memory strategy; only honored when the global mode is `PerField` |
+
+#### `[QuiverEntity]` Parameter
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `name` (constructor) | `string` | Persistent stable name; must be non-empty and globally unique within a `QuiverDbContext` |
+
+For non-`InMemory` vector or large-field payload properties, the property and every containing type in its nesting chain must be `partial`, and the property type must be `float[]` / `float[]?` or `byte[]` / `byte[]?` respectively. The source generator reports `QVR001`–`QVR004` diagnostics for invalid declarations.
 
 ### Enums
 
@@ -115,6 +139,48 @@ For non-InMemory vector or large-field payload properties, the property and ever
 | `HNSW` | Hierarchical Navigable Small World graph |
 | `IVF` | Inverted File Index |
 | `KDTree` | KD Tree |
+
+#### VectorQuantization
+
+| Value | Description |
+|-------|-------------|
+| `None` | No quantization; raw `float32` storage (default, lossless) |
+| `Sq8` | 8-bit signed scalar quantization with a per-row scale, reducing disk/mmap footprint to ~25% of float32. Recommended for cosine/dot-product normalized vectors |
+
+#### VectorMemoryMode (per-field)
+
+| Value | Description |
+|-------|-------------|
+| `InMemory` | Vectors are fully loaded into managed memory when the database opens |
+| `LazyLoad` | Vectors are materialized on first property access (requires `partial` property) |
+| `MemoryMapped` | Vectors are exposed via a memory-mapped file region; do not occupy managed heap (requires `partial` property and a valid `DatabasePath`) |
+
+#### GlobalVectorMemoryMode (global, set via `QuiverDbOptions.Vectors.MemoryMode`)
+
+| Value | Description |
+|-------|-------------|
+| `InMemory` | All vector fields use `InMemory` |
+| `LazyLoad` | All vector fields use `LazyLoad` |
+| `MemoryMapped` | All vector fields use `MemoryMapped` |
+| `Auto` | Automatically selects `InMemory` or `MemoryMapped` based on the `MemoryMapThresholdBytes` threshold |
+| `PerField` | Each field uses the strategy declared on its `[QuiverVector(MemoryMode = ...)]` |
+
+#### LargeFieldMemoryMode (per-field)
+
+| Value | Description |
+|-------|-------------|
+| `InMemory` | Large-field payloads are fully loaded into managed memory when the database opens |
+| `LazyLoad` | Payloads are read from file on first property access (requires `partial` property and valid `DatabasePath`) |
+| `PagedCache` | Payloads are read on demand and cached in a bounded LRU cache (requires `partial` property) |
+
+#### GlobalLargeFieldMemoryMode (global, set via `QuiverDbOptions.LargeFields.MemoryMode`)
+
+| Value | Description |
+|-------|-------------|
+| `InMemory` | All large fields use `InMemory` |
+| `LazyLoad` | All large fields use `LazyLoad` |
+| `PagedCache` | All large fields use `PagedCache` |
+| `PerField` | Each field uses the strategy declared on its `[QuiverLargeField(MemoryMode = ...)]` |
 
 #### ExportFormat
 
