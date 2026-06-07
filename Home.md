@@ -1,11 +1,13 @@
-# Vorcyc Quiver 4.0.1 — English Wiki
+# Vorcyc Quiver 4.0.3 — English Wiki
 
-![Vorcyc Quiver 4.0.1](https://github.com/user-attachments/assets/371eb8c1-37e0-4204-be73-37965334a45e "Vorcyc Quiver 4.0.1")
+![Vorcyc Quiver 4.0.3](../logo.jpg "Vorcyc Quiver 4.0.3")
 
 > **Product Positioning**: A pure .NET embedded vector database — zero native dependencies, runs in-process, no standalone database server deployment required.
 > **Framework Version**: .NET 10
 > **Namespace**: `Vorcyc.Quiver`
 > **Design Philosophy**: Similar to EF Core's `DbContext` pattern — automatic discovery, index construction, and persistence via declarative attribute annotations.
+
+This wiki is a chapter-by-chapter split of [`README.md`](../README.md), intended for easier topic-oriented navigation.
 
 ---
 
@@ -13,7 +15,7 @@
 
 ### Release & Overview
 
-- [01. Release Notes (v4.0.1 / Wave 2 / Wave 3 and historical versions)](01-Release-Notes.md)
+- [01. Release Notes (v4.0.3 / Wave 2 / Wave 3 and historical versions)](01-Release-Notes.md)
 - [02. Product Overview](02-Product-Overview.md)
 
 ### Getting Started
@@ -46,7 +48,7 @@
 
 - [16. Internal Implementation Details](16-Internal-Implementation.md)
 - [17. Complete Examples](17-Examples.md)
-- [18. API Reference Cheat Sheet](18-API-Reference.md)
+- [18. API Reference Cheat Sheet](18-API-Reference.md)- 
 - [19. Usage Recommendations (lazy loading / mmap / Blob / HNSW Snapshot)](19-Usage-Recommendations.md)
 
 ---
