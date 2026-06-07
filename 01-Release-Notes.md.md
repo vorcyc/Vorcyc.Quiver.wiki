@@ -1,6 +1,6 @@
-# Release Notes — Vorcyc Quiver 4.0.1
+# Release Notes — Vorcyc Quiver 4.0.2
 
-![Vorcyc Quiver 4.0.1](../logo.jpg "Vorcyc Quiver 4.0.1")
+![Vorcyc Quiver 4.0.2](../logo.jpg "Vorcyc Quiver 4.0.2")
 
 > **Product Positioning**: A pure .NET embedded vector database — zero native dependencies, runs in-process, no standalone database server deployment required  
 > **Framework Version**: .NET 10  
@@ -9,6 +9,17 @@
 > **Core Features**: Code-First declarative entity definition · Multiple ANN indexes (Flat / HNSW / IVF / KDTree) · 9 built-in distance metrics + custom similarity support · Binary primary storage + JSON/XML export/import · Schema Migration (property rename / value transform) · Reader-writer lock concurrency safety · SIMD-accelerated similarity computation · payload memory modes for vectors and large fields
 > **Keywords**: `Embedded Vector Database` `Pure .NET` `ANN` `Approximate Nearest Neighbor Search` `Similarity Retrieval` `HNSW` `IVF` `KDTree` `Code-First` `EF Core Style` `Embedding` `Semantic Search` `Face Recognition` `Image-to-Image Search` `RAG` `SIMD` `Schema Migration` `ISimilarity` `Custom Metric`  
 > **Name Origin**: Quiver — a container for arrows (Arrow), and the mathematical essence of a vector is an arrow
+
+---
+
+### What's New in 4.0.2
+
+#### Bug Fixes
+
+| Fix | Description |
+|-----|-------------|
+| **`GlobalVectorMemoryMode.LazyLoad` had no effect** | `LazyLoad` was silently identical to `InMemory`: the vector was materialized into the entity's backing field during deserialization, so the `partial` property getter always found a non-null value and never called `LazyVectorAccessor.Materialize`. Fix: after `BuildBulk` completes in `LoadEntities`, each LazyLoad field's backing field is cleared to `null` and `LazyVectorAccessor.Bind` is called, so the getter correctly defers to the store on first access. |
+| **Lazy property getter re-allocated on every access** | The source-generator-emitted getter used `??` instead of `??=`: `__backing ?? Materialize(this, fieldName)`. This meant the materialized `float[]` (or `byte[]` for large fields) was never written back to the backing field, causing a new allocation on every property read in lazy mode. Fix: the generator now emits `??=`, caching the result in the backing field after the first materialization. |
 
 ---
 
