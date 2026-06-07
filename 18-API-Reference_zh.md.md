@@ -77,12 +77,36 @@
 
 | 特性 | 目标 | 必需 | 说明 |
 |------|------|------|------|
-| `[QuiverKey]` | 属性 | ? | 标记主键（有且仅有一个） |
-| `[QuiverVector(dim, metric)]` | 属性 | ? | 标记向量字段（至少一个，类型须为 `float[]`）。`Nullable = true` 允许 `null` |
-| `[QuiverIndex(type, ...)]` | 属性 | ? | 配置索引类型及参数（默认 Flat） |
-| `[QuiverLargeField]` | 属性 | ? | 标记大 `byte[]` 字段，写入独立 Blob 段。当前仅支持 `InMemory` |
+| `[QuiverKey]` | 属性 | ✅ | 标记主键（有且仅有一个） |
+| `[QuiverVector(dim, metric)]` | 属性 | ✅ | 标记向量字段（至少一个，类型须为 `float[]` 或 `Half[]`）。可用具名参数见下表 |
+| `[QuiverIndex(type, ...)]` | 属性 | ❌ | 配置索引类型及参数（默认 Flat） |
+| `[QuiverLargeField]` | 属性 | ❌ | 标记大 `byte[]` 字段，写入独立 Blob 段。可用具名参数见下表 |
+| `[QuiverEntity(name)]` | 类 / 结构体 | ❌ | 为实体类型声明持久化稳定名，解耦 CLR 命名空间与磁盘标识符 |
 
-对于非 `InMemory` 的向量字段（例如 `VectorMemoryMode.MemoryMapped` 或字段级 `VectorMemoryMode.MemoryMapped`），属性及其所在的整条嵌套类型链都必须是 `partial`，属性类型必须是 `float[]` 或 `float[]?`。源生成器会针对无效声明报告 `QVR001`、`QVR002` 或 `QVR003`。
+#### `[QuiverVector]` 具名参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `Nullable` | `bool` | `false` | 为 `true` 时允许向量为 `null`；`null` 向量的实体仍可写入但不进入该字段索引 |
+| `MemoryMode` | `VectorMemoryMode` | `InMemory` | 字段级向量内存策略，仅在全局模式为 `PerField` 时生效 |
+| `Quantization` | `VectorQuantization` | `None` | 磁盘量化模式；`Sq8` 使磁盘和 mmap 占用降至 float32 的 ~25%，召回率损失通常 < 1% |
+| `EffectiveDimensions` | `int` | `0`（禁用） | Matryoshka 截断维度；正值且小于 `Dimensions` 时仅存储 / 索引前 N 维 |
+| `CustomSimilarity` | `Type?` | `null` | 自定义相似度计算类型（须为实现 `ISimilarity<float>` 的 `struct`），设置后 `Metric` 被忽略 |
+
+#### `[QuiverLargeField]` 具名参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `Nullable` | `bool` | `true` | 为 `false` 时不允许 `null`，写入 null 时抛出异常 |
+| `MemoryMode` | `LargeFieldMemoryMode` | `InMemory` | 字段级大字段内存策略，仅在全局模式为 `PerField` 时生效 |
+
+#### `[QuiverEntity]` 参数
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `name`（构造参数） | `string` | 持久化稳定名，必须非空且在同一 `QuiverDbContext` 内全局唯一 |
+
+对于非 `InMemory` 的向量字段（`VectorMemoryMode.LazyLoad` / `MemoryMapped`），属性及其所在的整条嵌套类型链都必须是 `partial`，属性类型必须是 `float[]` 或 `float[]?`。大字段的 `LazyLoad` / `PagedCache` 模式同理要求 `partial byte[]?`。源生成器会针对无效声明报告 `QVR001`–`QVR004` 诊断。
 
 ### 枚举
 
@@ -108,6 +132,48 @@
 | `HNSW` | 分层可导航小世界图 |
 | `IVF` | 倒排文件索引 |
 | `KDTree` | KD 树 |
+
+#### VectorQuantization
+
+| 值 | 说明 |
+|----|------|
+| `None` | 无量化，原始 `float32` 存储（默认，无损） |
+| `Sq8` | 8 位有符号标量量化，每行一个缩放因子，磁盘/mmap 占用约为 float32 的 25%。推荐用于余弦/点积归一化向量 |
+
+#### VectorMemoryMode（字段级）
+
+| 值 | 说明 |
+|----|------|
+| `InMemory` | 向量在数据库加载时全量读入托管堆 |
+| `LazyLoad` | 向量在首次访问属性时按需物化到托管堆（需要 `partial` 属性） |
+| `MemoryMapped` | 向量通过内存映射文件暴露，不占用托管堆（需要 `partial` 属性和有效 `DatabasePath`） |
+
+#### GlobalVectorMemoryMode（全局，配置于 `QuiverDbOptions.Vectors.MemoryMode`）
+
+| 值 | 说明 |
+|----|------|
+| `InMemory` | 所有向量字段使用 `InMemory` |
+| `LazyLoad` | 所有向量字段使用 `LazyLoad` |
+| `MemoryMapped` | 所有向量字段使用 `MemoryMapped` |
+| `Auto` | 按 `MemoryMapThresholdBytes` 阈值自动选择 `InMemory` 或 `MemoryMapped` |
+| `PerField` | 由各字段 `[QuiverVector(MemoryMode = ...)]` 决定 |
+
+#### LargeFieldMemoryMode（字段级）
+
+| 值 | 说明 |
+|----|------|
+| `InMemory` | 大字段在数据库加载时全量读入托管堆 |
+| `LazyLoad` | 大字段在首次访问时从文件按需读取（需要 `partial` 属性和有效 `DatabasePath`） |
+| `PagedCache` | 大字段按需读取，并以有界 LRU 缓存保存最近访问的 payload（需要 `partial` 属性） |
+
+#### GlobalLargeFieldMemoryMode（全局，配置于 `QuiverDbOptions.LargeFields.MemoryMode`）
+
+| 值 | 说明 |
+|----|------|
+| `InMemory` | 所有大字段使用 `InMemory` |
+| `LazyLoad` | 所有大字段使用 `LazyLoad` |
+| `PagedCache` | 所有大字段使用 `PagedCache` |
+| `PerField` | 由各字段 `[QuiverLargeField(MemoryMode = ...)]` 决定 |
 
 #### ExportFormat
 
