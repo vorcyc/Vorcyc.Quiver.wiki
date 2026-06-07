@@ -1,6 +1,6 @@
-# 发行说明（Release Notes）— Vorcyc Quiver 4.0.1
+# 发行说明（Release Notes）— Vorcyc Quiver 4.0.2
 
-![Vorcyc Quiver 4.0.1](logo.jpg "Vorcyc Quiver 4.0.1")
+![Vorcyc Quiver 4.0.2](logo.jpg "Vorcyc Quiver 4.0.2")
 
 > **产品定位**：纯 .NET 实现的嵌入式向量数据库 —— 零原生依赖，进程内运行，无需独立部署数据库服务器  
 > **框架版本**：.NET 10  
@@ -9,6 +9,15 @@
 > **核心特性**：Code-First 声明式实体定义 · 多种 ANN 索引（Flat / HNSW / IVF / KDTree） · 9 种内置距离度量 + 自定义相似度 · 二进制主存储 + JSON/XML 导出/导入 · Schema Migration（属性重命名 / 值转换） · 读写分离锁并发安全 · SIMD 加速相似度计算 · 向量内存模式（InMemory / MemoryMapped / Auto / PerField）
 > **关键字**：`嵌入式向量数据库` `纯 .NET` `ANN` `近似最近邻搜索` `相似度检索` `HNSW` `IVF` `KDTree` `Code-First` `EF Core 风格` `Embedding` `语义搜索` `人脸识别` `以图搜图` `RAG` `SIMD` `Schema Migration` `ISimilarity` `自定义度量`
 > **释名**：Quiver —— 箭袋，装箭（Arrow）的容器，向量的数学本质就是箭头
+
+---
+
+### 4.0.2 Bug 修复
+
+| 修复项 | 说明 |
+|---|---|
+| **`GlobalVectorMemoryMode.LazyLoad` 实际无效** | `LazyLoad` 与 `InMemory` 行为完全一致：反序列化时向量已通过 `prop.SetValue` 写入实体属性的 backing field，`partial` 属性 getter 读到非 null 值后直接返回，从不调用 `LazyVectorAccessor.Materialize`。修复：在 `LoadEntities` 的 `BuildBulk` 完成后，对所有 LazyLoad 字段逐实体清空 backing field 并调用 `LazyVectorAccessor.Bind`，使 getter 在首次访问时正确走 Materialize 路径。 |
+| **懒加载属性 getter 每次访问都重新分配** | 源码生成器生成的 getter 使用 `??` 而非 `??=`：`__backing ?? Materialize(this, fieldName)`，导致物化结果不会写回 backing field，每次读取都分配新的 `float[]`（或大字段的 `byte[]`）。修复：生成器改为 `??=`，首次物化后缓存到 backing field，后续直接返回。 |
 
 ---
 
