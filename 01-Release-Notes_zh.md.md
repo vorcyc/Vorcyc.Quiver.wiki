@@ -1,6 +1,6 @@
-# 发行说明（Release Notes）— Vorcyc Quiver 4.0.3
+# 发行说明（Release Notes）— Vorcyc Quiver 4.0.4
 
-![Vorcyc Quiver 4.0.3](logo.jpg "Vorcyc Quiver 4.0.3")
+![Vorcyc Quiver 4.0.4](logo.jpg "Vorcyc Quiver 4.0.4")
 
 > **产品定位**：纯 .NET 实现的嵌入式向量数据库 —— 零原生依赖，进程内运行，无需独立部署数据库服务器  
 > **框架版本**：.NET 10  
@@ -9,6 +9,27 @@
 > **核心特性**：Code-First 声明式实体定义 · 多种 ANN 索引（Flat / HNSW / IVF / KDTree） · 9 种内置距离度量 + 自定义相似度 · 二进制主存储 + JSON/XML 导出/导入 · Schema Migration（属性重命名 / 值转换） · 读写分离锁并发安全 · SIMD 加速相似度计算 · 向量内存模式（InMemory / MemoryMapped / Auto / PerField）
 > **关键字**：`嵌入式向量数据库` `纯 .NET` `ANN` `近似最近邻搜索` `相似度检索` `HNSW` `IVF` `KDTree` `Code-First` `EF Core 风格` `Embedding` `语义搜索` `人脸识别` `以图搜图` `RAG` `SIMD` `Schema Migration` `ISimilarity` `自定义度量`
 > **释名**：Quiver —— 箭袋，装箭（Arrow）的容器，向量的数学本质就是箭头
+
+---
+
+### 4.0.4 变更
+
+#### 改进
+
+| 改进项 | 说明 |
+|---|---|
+| **导入 / 批量 CRUD 的 HNSW 批量建图** | `AddRange`、`UpsertRange` 与 `ImportAsync` 先写入实体与向量，再对每个向量字段调用一次 `BuildBulk`（与二进制 `LoadEntities` 相同的延迟建图路径）。大规模 JSON/XML 导入 HNSW 时不再逐条串行 `index.Add`。 |
+| **JSON 向量 Base64 编码** | `float[]` / `Half[]` 导出为 Base64 字符串（与 XML 一致），显著缩小导出体积并加快反序列化；导入仍兼容旧版数字数组 JSON。 |
+| **JSON 导入并行解析** | `JsonExportProvider.LoadAsync` 使用 `PipeReader` 流式扫描，按实体拷贝 JSON 片段，并由 worker 池并行反序列化，带在途内存背压。 |
+| **`UpsertRange` 批量 API** | `QuiverSet<T>.UpsertRange` 在单次写锁内批量 upsert；目标集合非空时 `ImportAsync` 自动走此路径。 |
+| **XML 导入属性读取修复** | 修复 `XmlExportProvider` 在 `ReadElementContentAsStringAsync` 后误跳过后续同级元素的问题（如 `Name` 等标量字段）。 |
+| **截断 JSON 的错误提示** | 不完整导出文件（如 `ExportAsync` 中断）会抛出带文件大小的明确 `InvalidDataException`，而非难懂的 depth 错误。 |
+
+#### 说明
+
+| 说明项 | 内容 |
+|---|---|
+| **JSON 导出默认格式** | `WriteIndented` 默认改为 `false`，导出更紧凑。 |
 
 ---
 

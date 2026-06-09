@@ -1,6 +1,6 @@
-# Release Notes — Vorcyc Quiver 4.0.3
+# Release Notes — Vorcyc Quiver 4.0.4
 
-![Vorcyc Quiver 4.0.3](../logo.jpg "Vorcyc Quiver 4.0.3")
+![Vorcyc Quiver 4.0.4](../logo.jpg "Vorcyc Quiver 4.0.4")
 
 > **Product Positioning**: A pure .NET embedded vector database — zero native dependencies, runs in-process, no standalone database server deployment required  
 > **Framework Version**: .NET 10  
@@ -9,6 +9,27 @@
 > **Core Features**: Code-First declarative entity definition · Multiple ANN indexes (Flat / HNSW / IVF / KDTree) · 9 built-in distance metrics + custom similarity support · Binary primary storage + JSON/XML export/import · Schema Migration (property rename / value transform) · Reader-writer lock concurrency safety · SIMD-accelerated similarity computation · payload memory modes for vectors and large fields
 > **Keywords**: `Embedded Vector Database` `Pure .NET` `ANN` `Approximate Nearest Neighbor Search` `Similarity Retrieval` `HNSW` `IVF` `KDTree` `Code-First` `EF Core Style` `Embedding` `Semantic Search` `Face Recognition` `Image-to-Image Search` `RAG` `SIMD` `Schema Migration` `ISimilarity` `Custom Metric`  
 > **Name Origin**: Quiver — a container for arrows (Arrow), and the mathematical essence of a vector is an arrow
+
+---
+
+### What's New in 4.0.4
+
+#### Improvements
+
+| Improvement | Description |
+|-------------|-------------|
+| **Bulk HNSW build on import / batch CRUD** | `AddRange`, `UpsertRange`, and `ImportAsync` now write entities and vectors first, then call `BuildBulk` once per vector field—the same deferred path as binary `LoadEntities`. Large JSON/XML imports with HNSW no longer issue one serial `index.Add` per row. |
+| **JSON vector Base64 encoding** | `float[]` / `Half[]` export as Base64 strings (aligned with XML), shrinking export files and speeding deserialization. Legacy JSON numeric-array vectors remain readable on import. |
+| **Parallel JSON import parsing** | `JsonExportProvider.LoadAsync` streams via `PipeReader`, copies each entity payload, and deserializes on a worker pool with bounded in-flight memory. |
+| **`UpsertRange` batch API** | `QuiverSet<T>.UpsertRange` upserts a batch under one write lock; `ImportAsync` uses it when the target set is non-empty. |
+| **XML import property read fix** | `XmlExportProvider` no longer skips sibling properties after `ReadElementContentAsStringAsync` (e.g. `Name` and other scalar fields). |
+| **Truncated JSON error message** | Incomplete export files (e.g. interrupted `ExportAsync`) raise a clear `InvalidDataException` with file size instead of a raw depth error. |
+
+#### Notes
+
+| Note | Description |
+|------|-------------|
+| **Default JSON export** | `WriteIndented` now defaults to `false` for more compact exports. |
 
 ---
 

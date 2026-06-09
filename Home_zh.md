@@ -1,6 +1,6 @@
-# Vorcyc Quiver 4.0.3 中文 Wiki
+# Vorcyc Quiver 4.0.4 中文 Wiki
 
-![Vorcyc Quiver 4.0.3](../logo.jpg "Vorcyc Quiver 4.0.3")
+![Vorcyc Quiver 4.0.4](../logo.jpg "Vorcyc Quiver 4.0.4")
 
 > **产品定位**：纯 .NET 实现的嵌入式向量数据库 —— 零依赖，进程内运行，无需独立数据库服务器  
 > **框架版本**：.NET 10  
@@ -15,7 +15,7 @@
 
 ### 发布 & 概览
 
-- [01. 发布说明（v4.0.3 / Wave 2 / Wave 3 及历史版本）](01-Release-Notes.md)
+- [01. 发布说明（v4.0.4 / Wave 2 / Wave 3 及历史版本）](01-Release-Notes.md)
 - [02. 产品简介](02-Product-Overview.md)
 
 ### 入门

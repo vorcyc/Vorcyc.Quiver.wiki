@@ -1,6 +1,6 @@
-# Vorcyc Quiver 4.0.3 — English Wiki
+# Vorcyc Quiver 4.0.4 — English Wiki
 
-![Vorcyc Quiver 4.0.3](../logo.jpg "Vorcyc Quiver 4.0.3")
+![Vorcyc Quiver 4.0.4](../logo.jpg "Vorcyc Quiver 4.0.4")
 
 > **Product Positioning**: A pure .NET embedded vector database — zero native dependencies, runs in-process, no standalone database server deployment required.
 > **Framework Version**: .NET 10
@@ -15,7 +15,7 @@ This wiki is a chapter-by-chapter split of [`README.md`](../README.md), intended
 
 ### Release & Overview
 
-- [01. Release Notes (v4.0.3 / Wave 2 / Wave 3 and historical versions)](01-Release-Notes.md)
+- [01. Release Notes (v4.0.4 / Wave 2 / Wave 3 and historical versions)](01-Release-Notes.md)
 - [02. Product Overview](02-Product-Overview.md)
 
 ### Getting Started
